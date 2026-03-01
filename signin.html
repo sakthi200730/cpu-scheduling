@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — CPU Scheduling Simulator</title>
+    <meta name="description" content="Sign in to CPU Scheduling Simulator and start running algorithm simulations." />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>" />
+</head>
+
+<body>
+    <div class="auth-root">
+        <!-- Hero Panel -->
+        <section class="auth-hero" aria-hidden="true">
+            <div class="auth-hero-content">
+                <div class="auth-hero-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" />
+                    </svg>
+                </div>
+                <h1>Welcome Back!</h1>
+                <p>Continue exploring CPU scheduling algorithms with interactive visualizations and detailed analytics.
+                </p>
+
+                <div class="auth-features">
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon">🔄</div>
+                        <div class="auth-feature-text">
+                            <strong>Round Robin</strong>
+                            Preemptive scheduling with time quantum
+                        </div>
+                    </div>
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon">🎯</div>
+                        <div class="auth-feature-text">
+                            <strong>Priority Scheduling</strong>
+                            Process ordering by priority levels
+                        </div>
+                    </div>
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon">⏱️</div>
+                        <div class="auth-feature-text">
+                            <strong>SJF Algorithm</strong>
+                            Shortest Job First — non-preemptive
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sign In Panel -->
+        <main class="auth-panel">
+            <div class="auth-form-box">
+                <h2 class="auth-form-title">Sign In</h2>
+                <p class="auth-form-subtitle">Enter your credentials to access the simulator dashboard.</p>
+
+                <div id="signin-error" class="alert alert-danger hidden" role="alert">
+                    <span>⚠️</span> <span id="signin-error-msg">Invalid email or password.</span>
+                </div>
+                <div id="signin-success" class="alert alert-success hidden" role="alert">
+                    <span>✅</span> <span>Login successful! Redirecting…</span>
+                </div>
+
+                <form id="signin-form" class="auth-form" novalidate>
+
+                    <div class="form-group">
+                        <label class="form-label" for="si-email">Email Address</label>
+                        <input class="form-input" type="email" id="si-email" name="email" placeholder="you@example.com"
+                            autocomplete="email" required />
+                        <span class="form-error" id="si-email-err">Enter a valid email address.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="si-pass">Password</label>
+                        <div class="password-group">
+                            <input class="form-input" type="password" id="si-pass" name="password"
+                                placeholder="Your password" autocomplete="current-password" required />
+                            <button type="button" class="password-toggle" id="si-pass-toggle"
+                                title="Toggle visibility">👁</button>
+                        </div>
+                        <span class="form-error" id="si-pass-err">Password is required.</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg" id="si-btn">
+                        <span id="si-btn-text">Sign In</span>
+                        <span id="si-spinner" class="spinner hidden"></span>
+                    </button>
+                </form>
+
+                <!-- Demo hint -->
+                <div class="alert alert-info mt-md" style="font-size:.82rem;">
+                    <span>💡</span>
+                    <span>No account yet? <a href="index.html" style="color:var(--clr-primary);font-weight:600;">Create
+                            one free</a> — takes 30 seconds.</span>
+                </div>
+
+                <div class="auth-divider mt-md">
+                    Don't have an account? <a href="index.html">Sign Up</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Redirect if already logged in
+        if (localStorage.getItem('cpu_sim_current_user')) {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Password Toggle
+        const passInput = document.getElementById('si-pass');
+        const passToggle = document.getElementById('si-pass-toggle');
+        passToggle.addEventListener('click', () => {
+            passInput.type = passInput.type === 'password' ? 'text' : 'password';
+            passToggle.textContent = passInput.type === 'password' ? '👁' : '🙈';
+        });
+
+        // Form validation helpers
+        function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+        function setError(inputId, errId, show) {
+            const inp = document.getElementById(inputId);
+            const err = document.getElementById(errId);
+            inp.classList.toggle('error', show);
+            err.classList.toggle('visible', show);
+        }
+
+        ['si-email', 'si-pass'].forEach(id => {
+            document.getElementById(id).addEventListener('input', () => {
+                document.getElementById(id).classList.remove('error');
+                const errEl = document.getElementById(id + '-err');
+                if (errEl) errEl.classList.remove('visible');
+                document.getElementById('signin-error').classList.add('hidden');
+            });
+        });
+
+        // Form Submission
+        document.getElementById('signin-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('si-email').value.trim();
+            const pass = document.getElementById('si-pass').value;
+
+            let valid = true;
+            if (!isValidEmail(email)) { setError('si-email', 'si-email-err', true); valid = false; }
+            if (!pass) { setError('si-pass', 'si-pass-err', true); valid = false; }
+            if (!valid) return;
+
+            const btn = document.getElementById('si-btn');
+            const spinner = document.getElementById('si-spinner');
+            const btnText = document.getElementById('si-btn-text');
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+            btnText.textContent = 'Signing in…';
+
+            setTimeout(() => {
+                const users = JSON.parse(localStorage.getItem('cpu_sim_users') || '[]');
+                const user = users.find(u => u.email === email && u.password === pass);
+
+                if (user) {
+                    localStorage.setItem('cpu_sim_current_user', JSON.stringify(user));
+                    document.getElementById('signin-error').classList.add('hidden');
+                    document.getElementById('signin-success').classList.remove('hidden');
+                    setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
+                } else {
+                    btn.disabled = false;
+                    spinner.classList.add('hidden');
+                    btnText.textContent = 'Sign In';
+
+                    document.getElementById('signin-error-msg').textContent =
+                        'Invalid email or password. Please try again.';
+                    document.getElementById('signin-error').classList.remove('hidden');
+
+                    // Shake animation on error
+                    const form = document.getElementById('signin-form');
+                    form.style.animation = 'none';
+                    setTimeout(() => { form.style.animation = 'shake .4s ease'; }, 10);
+                }
+            }, 800);
+        });
+    </script>
+    <style>
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-8px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(8px);
+            }
+        }
+    </style>
+</body>
+
+</html>

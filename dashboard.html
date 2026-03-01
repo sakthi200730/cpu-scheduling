@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — CPU Scheduling Simulator</title>
+    <meta name="description"
+        content="CPU Scheduling Simulator Dashboard — Run FCFS, SJF, Priority, and Round Robin algorithms with Gantt charts." />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>" />
+</head>
+
+<body>
+
+    <div class="dash-root">
+
+        <!-- ══════════════════ SIDEBAR ══════════════════ -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="sidebar-logo-text">CPU Simulator</div>
+                    <div class="sidebar-logo-sub">Scheduling Algorithms</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" role="navigation" aria-label="Main navigation">
+                <div class="nav-section-label">Main</div>
+
+                <div class="nav-item active" data-page="overview" id="nav-overview" tabindex="0" role="button"
+                    aria-current="page">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    Overview
+                </div>
+
+                <div class="nav-item" data-page="simulator" id="nav-simulator" tabindex="0" role="button">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    Simulator
+                    <span class="nav-badge">4 Algo</span>
+                </div>
+
+                <div class="nav-item" data-page="results" id="nav-results" tabindex="0" role="button">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Results
+                </div>
+
+                <div class="nav-section-label" style="margin-top:8px;">Info</div>
+
+                <div class="nav-item" data-page="about" id="nav-about" tabindex="0" role="button">
+                    <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    About Algorithms
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <div class="user-avatar" id="sidebar-avatar">U</div>
+                    <div class="user-info">
+                        <div class="user-name" id="sidebar-name">User</div>
+                        <div class="user-email" id="sidebar-email">user@example.com</div>
+                    </div>
+                    <button class="logout-btn" id="logout-btn" title="Logout" aria-label="Logout">
+                        <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Overlay for mobile -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- ══════════════════ MAIN CONTENT ══════════════════ -->
+        <div class="main-content">
+
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="hamburger" id="hamburger" aria-label="Open menu">
+                        <svg width="22" height="22" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <div class="page-title-wrap">
+                        <h2 id="topbar-title">Overview</h2>
+                        <p id="topbar-subtitle">CPU Scheduling Simulator</p>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-time" id="topbar-time"></div>
+                    <div class="badge badge-primary" id="topbar-badge">Dashboard</div>
+                </div>
+            </header>
+
+            <!-- ─── PAGE: OVERVIEW ───────────────────────────────────── -->
+            <section class="page-section" id="page-overview">
+                <div class="section-header">
+                    <h2 id="welcome-msg">Welcome back! 👋</h2>
+                    <p>Here's a snapshot of your simulation session.</p>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon-wrap" style="background:rgba(79,70,229,.12); color:var(--clr-primary);">
+                            <svg width="22" height="22" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="stat-val" id="stat-processes">0</div>
+                            <div class="stat-label">Processes Added</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrap"
+                            style="background:rgba(14,165,233,.12); color:var(--clr-secondary);">
+                            <svg width="22" height="22" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="stat-val" id="stat-algo">—</div>
+                            <div class="stat-label">Last Algorithm</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrap" style="background:rgba(16,185,129,.12); color:var(--clr-success);">
+                            <svg width="22" height="22" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="stat-val" id="stat-avg-wt">—</div>
+                            <div class="stat-label">Avg Waiting Time</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrap" style="background:rgba(245,158,11,.12); color:var(--clr-warning);">
+                            <svg width="22" height="22" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="stat-val" id="stat-avg-tat">—</div>
+                            <div class="stat-label">Avg Turnaround</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick start card -->
+                <div class="card" style="max-width:680px;">
+                    <div class="card-header">
+                        <span class="card-title">🚀 Quick Start Guide</span>
+                        <span class="badge badge-primary">3 Steps</span>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:16px;">
+                        <div style="display:flex;gap:14px;align-items:flex-start;">
+                            <div
+                                style="width:32px;height:32px;background:rgba(79,70,229,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--clr-primary);flex-shrink:0;">
+                                1</div>
+                            <div>
+                                <strong style="color:var(--clr-text);">Go to Simulator</strong>
+                                <p style="font-size:.88rem;margin:0;">Click <em>Simulator</em> in the sidebar to add
+                                    processes with their arrival time, burst time, and priority.</p>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:14px;align-items:flex-start;">
+                            <div
+                                style="width:32px;height:32px;background:rgba(14,165,233,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--clr-secondary);flex-shrink:0;">
+                                2</div>
+                            <div>
+                                <strong style="color:var(--clr-text);">Choose an Algorithm</strong>
+                                <p style="font-size:.88rem;margin:0;">Select FCFS, SJF, Priority, or Round Robin. For
+                                    Round Robin, set the time quantum.</p>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:14px;align-items:flex-start;">
+                            <div
+                                style="width:32px;height:32px;background:rgba(16,185,129,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--clr-success);flex-shrink:0;">
+                                3</div>
+                            <div>
+                                <strong style="color:var(--clr-text);">View Results</strong>
+                                <p style="font-size:.88rem;margin:0;">Check the Gantt chart and the Results tab for
+                                    detailed metrics per process.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-md">
+                        <button class="btn btn-primary" id="go-to-simulator">Go to Simulator →</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── PAGE: SIMULATOR ──────────────────────────────────── -->
+            <section class="page-section hidden" id="page-simulator">
+                <div class="section-header">
+                    <h2>⚡ Process Simulator</h2>
+                    <p>Add processes, select a scheduling algorithm, and run the simulation.</p>
+                </div>
+
+                <div class="process-panel">
+                    <!-- Left: Add Process Form -->
+                    <div>
+                        <div class="card" style="margin-bottom:16px;">
+                            <div class="card-header">
+                                <span class="card-title">➕ Add Process</span>
+                                <span class="badge badge-primary" id="proc-count-badge">0 Processes</span>
+                            </div>
+
+                            <form id="process-form" novalidate>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                                    <div class="form-group">
+                                        <label class="form-label" for="p-id">Process ID</label>
+                                        <input class="form-input" type="text" id="p-id" placeholder="e.g. P1"
+                                            maxlength="6" />
+                                        <span class="form-error" id="p-id-err">Required / duplicate.</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="p-arrival">Arrival Time</label>
+                                        <input class="form-input" type="number" id="p-arrival" placeholder="0"
+                                            min="0" />
+                                        <span class="form-error" id="p-arrival-err">Must be ≥ 0.</span>
+                                    </div>
+                                </div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+                                    <div class="form-group">
+                                        <label class="form-label" for="p-burst">Burst Time</label>
+                                        <input class="form-input" type="number" id="p-burst" placeholder="1" min="1" />
+                                        <span class="form-error" id="p-burst-err">Must be ≥ 1.</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="p-priority">Priority</label>
+                                        <input class="form-input" type="number" id="p-priority" placeholder="1" min="1"
+                                            title="1 = Highest priority" />
+                                        <span class="form-hint">1 = highest priority</span>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:8px;">
+                                    <button type="submit" class="btn btn-primary" style="flex:1;" id="add-proc-btn">
+                                        ➕ Add Process
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="load-example-btn"
+                                        title="Load example processes">
+                                        📋 Example
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Process List -->
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">📋 Process Queue</span>
+                                <button class="btn btn-danger btn-sm" id="clear-procs-btn">Clear All</button>
+                            </div>
+                            <div id="proc-list-wrap">
+                                <div class="empty-state" id="proc-empty">
+                                    <div class="emoji">📭</div>
+                                    <p>No processes yet. Add some above to get started.</p>
+                                </div>
+                                <div class="table-wrap hidden" id="proc-table-wrap">
+                                    <table class="data-table" id="proc-table">
+                                        <thead>
+                                            <tr>
+                                                <th>PID</th>
+                                                <th>Arrival</th>
+                                                <th>Burst</th>
+                                                <th>Priority</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="proc-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Algorithm Selection & Simulation -->
+                    <div>
+                        <div class="card" style="margin-bottom:16px;">
+                            <div class="card-header">
+                                <span class="card-title">🧠 Choose Algorithm</span>
+                            </div>
+                            <div class="algo-tabs">
+                                <button class="algo-tab active" data-algo="fcfs" id="tab-fcfs">FCFS</button>
+                                <button class="algo-tab" data-algo="sjf" id="tab-sjf">SJF</button>
+                                <button class="algo-tab" data-algo="priority" id="tab-priority">Priority</button>
+                                <button class="algo-tab" data-algo="rr" id="tab-rr">Round Robin</button>
+                            </div>
+
+                            <!-- Algorithm description -->
+                            <div id="algo-desc"
+                                style="font-size:.84rem;color:var(--clr-text-2);background:var(--clr-surface-2);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:16px;border:1px solid var(--clr-border);">
+                            </div>
+
+                            <!-- RR Quantum -->
+                            <div class="rr-quantum-row hidden" id="rr-quantum-row">
+                                <label for="rr-quantum">⏱ Time Quantum:</label>
+                                <input class="form-input" type="number" id="rr-quantum" value="2" min="1" max="100"
+                                    style="max-width:80px;" />
+                                <span class="form-hint" style="margin:0;">ms</span>
+                            </div>
+
+                            <button class="btn btn-primary" id="run-sim-btn" style="width:100%;">
+                                ▶ Run Simulation
+                            </button>
+                        </div>
+
+                        <!-- Gantt Chart -->
+                        <div class="gantt-wrap" id="gantt-section">
+                            <div class="gantt-title">
+                                <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                    <line x1="16" y1="2" x2="16" y2="6" />
+                                    <line x1="8" y1="2" x2="8" y2="6" />
+                                    <line x1="3" y1="10" x2="21" y2="10" />
+                                </svg>
+                                Gantt Chart
+                                <span class="badge badge-primary" id="gantt-algo-badge"
+                                    style="margin-left:auto;"></span>
+                            </div>
+                            <div id="gantt-placeholder" class="empty-state" style="padding:30px 0;">
+                                <div class="emoji">📊</div>
+                                <p>Run a simulation to see the Gantt chart here.</p>
+                            </div>
+                            <div class="gantt-container hidden" id="gantt-container">
+                                <div class="gantt-chart" id="gantt-chart"></div>
+                                <div class="gantt-timeline" id="gantt-timeline"></div>
+                            </div>
+                        </div>
+
+                        <!-- Results Summary -->
+                        <div id="sim-results-section" class="hidden">
+                            <div class="results-summary">
+                                <div class="result-card">
+                                    <div class="result-val" id="res-avg-wt">—</div>
+                                    <div class="result-label">Avg Waiting Time</div>
+                                </div>
+                                <div class="result-card secondary">
+                                    <div class="result-val" id="res-avg-tat">—</div>
+                                    <div class="result-label">Avg Turnaround</div>
+                                </div>
+                                <div class="result-card success">
+                                    <div class="result-val" id="res-total-time">—</div>
+                                    <div class="result-label">Total CPU Time</div>
+                                </div>
+                                <div class="result-card warning">
+                                    <div class="result-val" id="res-cpu-util">—</div>
+                                    <div class="result-label">CPU Utilization</div>
+                                </div>
+                            </div>
+
+                            <!-- Per-Process Results Table -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <span class="card-title">📈 Per-Process Metrics</span>
+                                    <button class="btn btn-secondary btn-sm" id="go-to-results-btn">View Full
+                                        Results</button>
+                                </div>
+                                <div class="table-wrap">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>PID</th>
+                                                <th>Arrival</th>
+                                                <th>Burst</th>
+                                                <th>Priority</th>
+                                                <th>Waiting Time</th>
+                                                <th>Turnaround</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="sim-result-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── PAGE: RESULTS ────────────────────────────────────── -->
+            <section class="page-section hidden" id="page-results">
+                <div class="section-header">
+                    <h2>📈 Simulation Results</h2>
+                    <p>Detailed metrics from your last simulation run.</p>
+                </div>
+
+                <div id="results-empty" class="empty-state">
+                    <div class="emoji">🔭</div>
+                    <p>No simulation results yet. Run the simulator first!</p>
+                    <button class="btn btn-primary mt-md" id="results-goto-sim">Go to Simulator</button>
+                </div>
+
+                <div id="results-content" class="hidden">
+                    <!-- Summary Cards -->
+                    <div class="results-summary" id="results-summary-cards"></div>
+
+                    <!-- Gantt Replay -->
+                    <div class="gantt-wrap">
+                        <div class="gantt-title">
+                            <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                <line x1="3" y1="10" x2="21" y2="10" />
+                            </svg>
+                            Gantt Chart
+                            <span class="badge badge-primary" id="results-gantt-badge" style="margin-left:auto;"></span>
+                        </div>
+                        <div class="gantt-container">
+                            <div class="gantt-chart" id="results-gantt-chart"></div>
+                            <div class="gantt-timeline" id="results-gantt-timeline"></div>
+                        </div>
+                    </div>
+
+                    <!-- Full Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">📊 Complete Metrics Table</span>
+                            <span class="badge badge-success" id="results-algo-name"></span>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table" id="results-full-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Process ID</th>
+                                        <th>Arrival Time</th>
+                                        <th>Burst Time</th>
+                                        <th>Priority</th>
+                                        <th>Waiting Time</th>
+                                        <th>Turnaround Time</th>
+                                        <th>Completion Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="results-full-tbody"></tbody>
+                                <tfoot id="results-full-tfoot"></tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ─── PAGE: ABOUT ──────────────────────────────────────── -->
+            <section class="page-section hidden" id="page-about">
+                <div class="section-header">
+                    <h2>📚 About the Algorithms</h2>
+                    <p>Understand how each CPU scheduling algorithm works.</p>
+                </div>
+
+                <div class="about-grid">
+                    <div class="about-card">
+                        <div class="about-card-icon" style="background:rgba(79,70,229,.12); color:var(--clr-primary);">
+                            🔢</div>
+                        <h3>FCFS</h3>
+                        <p style="font-size:.1rem;margin:0 0 4px;"><strong style="color:var(--clr-text);">First Come,
+                                First Served</strong></p>
+                        <p style="font-size:.88rem;">Processes are executed in the order they arrive. The simplest
+                            scheduling algorithm — non-preemptive and easy to implement.</p>
+                        <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px;">
+                            <div style="display:flex;justify-content:space-between;font-size:.82rem;"><span
+                                    style="color:var(--clr-text-muted);">Type:</span><span
+                                    class="badge badge-primary">Non-Preemptive</span></div>
+                            <div style="display:flex;justify-content:space-between;font-size:.82rem;"><span
+                                    style="color:var(--clr-text-muted);">Starvation:</span><span
+                                    class="badge badge-success">No</span></div>
+                            <div style="display:flex;justify-content:space-between;font-size:.82rem;"><span
+                                    style="color:var(--clr-text-muted);">Overhead:</span><span
+                                    class="badge badge-success">Minimal</span></div>
+                        </div>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="about-card-icon"
+                            style="background:rgba(14,165,233,.12); color:var(--clr-secondary);">⏱️</div>
+                        <h3>SJF</h3>
+                        <p style="font-size:.1rem;margin:0 0 4px;"><strong style="color:var(--clr-text);">Shortest Job
+                                First</strong></p>
+                        <p style="font-size:.88rem;">The process with the smallest burst time is selected next. Optimal
+                            in terms of average waiting time for non-preemptive scheduling.</p>
+                        <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px;">
+                            <div style="display:flex;justify-content:space-between;font-size:.82rem;"><span
+                                    style="color:var(--clr-text-muted);">Type:</span><span
+                                    class="badge badge-primary">Non-Preemptive</span></div>
+                            <div style="display:flex;justify-content:space-between;font-size:.82rem;"><span
+                                    style="color:var(--clr-text-muted);">Starvation:</span><span
+                                    class="badge badge-danger">Possible</span></div>
+                            <div style="display:flex;justify-content:space-between;font-size:.82rem;"><span
+                                    style="color:var(--clr-text-muted);">Avg WT:</span><span
+                                    class="badge badge-success">Optimal</span></div>
+                        </div>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="about-card-icon" style="background:rgba(239,68,68,.12); color:var(--clr-danger);">🎯
+                        </div>
+                        <h3>Priority</h3>
+                        <p style="font-size:.1rem;margin:0 0 4px;"><strong style="color:var(--clr-text);">Priority
+                                Scheduling</strong></p>
+                        <p style="font-size:.88rem;">Each process is assigned a priority. The CPU is allocated to the
+                            highest-priority process. Lower number = higher priority in this simulator.</p>
+                        <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px;">
+                            <div style="display:flex;justify-content:space-between;font-size:.82rem;"><span
+                                    style="color:var(--clr-text-muted);">Type:</span><span
+                                    class="badge badge-primary">Non-Preemptive</span></div>
+                            <div style="display:flex;justify-content:space-between;font-size:.82rem;"><span
+                                    style="color:var(--clr-text-muted);">Starvation:</span><span
+                                    class="badge badge-danger">Possible</span></div>
+                            <div style="display:flex;justify-content:space-between;font-size:.82rem;"><span
+                                    style="color:var(--clr-text-muted);">Input:</span><span
+                                    class="badge badge-warning">Priority value</span></div>
+                        </div>
+                    </div>
+
+                    <div class="about-card">
+                        <div class="about-card-icon" style="background:rgba(16,185,129,.12); color:var(--clr-success);">
+                            🔄</div>
+                        <h3>Round Robin</h3>
+                        <p style="font-size:.1rem;margin:0 0 4px;"><strong style="color:var(--clr-text);">Round
+                                Robin</strong></p>
+                        <p style="font-size:.88rem;">Each process gets a fixed time slot (quantum). After using it, the
+                            process is moved to the back of the queue. Fair and widely used in time-sharing systems.</p>
+                        <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px;">
+                            <div style="display:flex;justify-content:space-between;font-size:.82rem;"><span
+                                    style="color:var(--clr-text-muted);">Type:</span><span
+                                    class="badge badge-warning">Preemptive</span></div>
+                            <div style="display:flex;justify-content:space-between;font-size:.82rem;"><span
+                                    style="color:var(--clr-text-muted);">Starvation:</span><span
+                                    class="badge badge-success">No</span></div>
+                            <div style="display:flex;justify-content:space-between;font-size:.82rem;"><span
+                                    style="color:var(--clr-text-muted);">Input:</span><span
+                                    class="badge badge-primary">Time quantum</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Complexity Table -->
+                <div class="card mt-lg">
+                    <div class="card-header">
+                        <span class="card-title">📊 Algorithm Comparison</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Algorithm</th>
+                                    <th>Mode</th>
+                                    <th>Complexity</th>
+                                    <th>Starvation</th>
+                                    <th>Best For</th>
+                                    <th>Drawback</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="proc-dot" style="background:#4F46E5;"></span>FCFS</td>
+                                    <td>Non-Preemptive</td>
+                                    <td>O(n)</td>
+                                    <td><span class="badge badge-success">No</span></td>
+                                    <td>Simple batch systems</td>
+                                    <td>Convoy effect</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="proc-dot" style="background:#0EA5E9;"></span>SJF</td>
+                                    <td>Non-Preemptive</td>
+                                    <td>O(n²)</td>
+                                    <td><span class="badge badge-danger">Yes</span></td>
+                                    <td>Minimizing avg WT</td>
+                                    <td>Requires burst estimation</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="proc-dot" style="background:#EF4444;"></span>Priority</td>
+                                    <td>Non-Preemptive</td>
+                                    <td>O(n²)</td>
+                                    <td><span class="badge badge-danger">Yes</span></td>
+                                    <td>Real-time systems</td>
+                                    <td>Low-priority starvation</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="proc-dot" style="background:#10B981;"></span>Round Robin</td>
+                                    <td>Preemptive</td>
+                                    <td>O(n)</td>
+                                    <td><span class="badge badge-success">No</span></td>
+                                    <td>Interactive / time-sharing</td>
+                                    <td>High context switching</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div><!-- /.main-content -->
+    </div><!-- /.dash-root -->
+
+    <script src="scheduler.js"></script>
+    <script>
+        /* ============================================================
+           Dashboard Application Logic
+           ============================================================ */
+
+        // ── Auth Guard ─────────────────────────────────────────────
+        const currentUser = JSON.parse(localStorage.getItem('cpu_sim_current_user') || 'null');
+        if (!currentUser) { window.location.href = 'signin.html'; }
+
+        // ── Populate User Info ──────────────────────────────────────
+        document.getElementById('sidebar-name').textContent = currentUser.name;
+        document.getElementById('sidebar-email').textContent = currentUser.email;
+        document.getElementById('sidebar-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+        document.getElementById('welcome-msg').textContent = `Welcome back, ${currentUser.name.split(' ')[0]}! 👋`;
+
+        // ── Live Clock ──────────────────────────────────────────────
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const date = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            document.getElementById('topbar-time').textContent = `${date} · ${time}`;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ── Logout ──────────────────────────────────────────────────
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            if (confirm('Sign out of CPU Simulator?')) {
+                localStorage.removeItem('cpu_sim_current_user');
+                window.location.href = 'signin.html';
+            }
+        });
+
+        // ── Mobile Sidebar ──────────────────────────────────────────
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const hamburger = document.getElementById('hamburger');
+
+        hamburger.addEventListener('click', toggleSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('open');
+            sidebarOverlay.classList.toggle('open');
+        }
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('open');
+        }
+
+        // ── Page Navigation ─────────────────────────────────────────
+        const pages = {
+            overview: { el: 'page-overview', title: 'Overview', subtitle: 'Dashboard Home' },
+            simulator: { el: 'page-simulator', title: 'Process Simulator', subtitle: 'Add & run scheduling' },
+            results: { el: 'page-results', title: 'Results', subtitle: 'Simulation metrics' },
+            about: { el: 'page-about', title: 'About Algorithms', subtitle: 'Algorithm reference' },
+        };
+        let activePage = 'overview';
+
+        function navigateTo(page) {
+            if (!pages[page]) return;
+            // Hide all
+            Object.keys(pages).forEach(k => {
+                document.getElementById(pages[k].el).classList.add('hidden');
+                document.getElementById('nav-' + k)?.classList.remove('active');
+                document.getElementById('nav-' + k)?.removeAttribute('aria-current');
+            });
+            // Show target
+            document.getElementById(pages[page].el).classList.remove('hidden');
+            const navEl = document.getElementById('nav-' + page);
+            if (navEl) { navEl.classList.add('active'); navEl.setAttribute('aria-current', 'page'); }
+            document.getElementById('topbar-title').textContent = pages[page].title;
+            document.getElementById('topbar-subtitle').textContent = pages[page].subtitle;
+            document.getElementById('topbar-badge').textContent = pages[page].title;
+            activePage = page;
+            closeSidebar();
+            updateOverviewStats();
+        }
+
+        // Nav item clicks
+        document.querySelectorAll('.nav-item[data-page]').forEach(el => {
+            el.addEventListener('click', () => navigateTo(el.dataset.page));
+            el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') navigateTo(el.dataset.page); });
+        });
+
+        // Quick-start buttons
+        document.getElementById('go-to-simulator').addEventListener('click', () => navigateTo('simulator'));
+        document.getElementById('results-goto-sim').addEventListener('click', () => navigateTo('simulator'));
+        document.getElementById('go-to-results-btn').addEventListener('click', () => navigateTo('results'));
+
+        // ── Process Management ──────────────────────────────────────
+        const PROCESS_COLORS_LIST = [
+            '#4F46E5', '#0EA5E9', '#10B981', '#F59E0B', '#EF4444',
+            '#8B5CF6', '#EC4899', '#06B6D4', '#84CC16', '#F97316',
+            '#6366F1', '#14B8A6', '#EAB308', '#F43F5E', '#3B82F6',
+        ];
+
+        let processes = [];
+        let lastSimResult = null;
+        let lastAlgo = 'fcfs';
+
+        function getProcessColor(index) {
+            return PROCESS_COLORS_LIST[index % PROCESS_COLORS_LIST.length];
+        }
+
+        function renderProcessTable() {
+            const tbody = document.getElementById('proc-tbody');
+            const empty = document.getElementById('proc-empty');
+            const tableWrap = document.getElementById('proc-table-wrap');
+
+            if (processes.length === 0) {
+                empty.classList.remove('hidden');
+                tableWrap.classList.add('hidden');
+                document.getElementById('proc-count-badge').textContent = '0 Processes';
+                return;
+            }
+
+            empty.classList.add('hidden');
+            tableWrap.classList.remove('hidden');
+            document.getElementById('proc-count-badge').textContent = `${processes.length} Process${processes.length > 1 ? 'es' : ''}`;
+
+            tbody.innerHTML = processes.map((p, i) => `
+    <tr>
+      <td><span class="proc-dot" style="background:${p.color};"></span>${p.id}</td>
+      <td>${p.arrival}</td>
+      <td>${p.burst}</td>
+      <td>${p.priority}</td>
+      <td>
+        <button class="btn-icon" onclick="removeProcess(${i})" title="Remove ${p.id}" aria-label="Remove process ${p.id}">
+          <svg width="14" height="14" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+        </button>
+      </td>
+    </tr>
+  `).join('');
+        }
+
+        function removeProcess(index) {
+            processes.splice(index, 1);
+            // Re-assign colors
+            processes.forEach((p, i) => p.color = getProcessColor(i));
+            renderProcessTable();
+        }
+
+        document.getElementById('clear-procs-btn').addEventListener('click', () => {
+            if (processes.length === 0) return;
+            if (confirm('Clear all processes?')) {
+                processes = [];
+                renderProcessTable();
+            }
+        });
+
+        // Add Process Form
+        document.getElementById('process-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const idVal = document.getElementById('p-id').value.trim().toUpperCase();
+            const arr = parseInt(document.getElementById('p-arrival').value);
+            const burst = parseInt(document.getElementById('p-burst').value);
+            const prio = parseInt(document.getElementById('p-priority').value) || 1;
+
+            let valid = true;
+            clearProcErrors();
+
+            if (!idVal || processes.some(p => p.id === idVal)) {
+                showProcErr('p-id', 'p-id-err', idVal ? 'Process ID already exists.' : 'Process ID required.'); valid = false;
+            }
+            if (isNaN(arr) || arr < 0) { showProcErr('p-arrival', 'p-arrival-err'); valid = false; }
+            if (isNaN(burst) || burst < 1) { showProcErr('p-burst', 'p-burst-err'); valid = false; }
+            if (!valid) return;
+
+            processes.push({
+                id: idVal, arrival: arr, burst, priority: prio,
+                color: getProcessColor(processes.length),
+            });
+
+            renderProcessTable();
+            this.reset();
+            document.getElementById('p-id').focus();
+            // Auto-increment process id
+            document.getElementById('p-id').value = `P${processes.length + 1}`;
+        });
+
+        function showProcErr(inputId, errId, msg) {
+            document.getElementById(inputId).classList.add('error');
+            const el = document.getElementById(errId);
+            if (msg) el.textContent = msg;
+            el.classList.add('visible');
+        }
+        function clearProcErrors() {
+            ['p-id', 'p-arrival', 'p-burst'].forEach(id => {
+                document.getElementById(id)?.classList.remove('error');
+            });
+            ['p-id-err', 'p-arrival-err', 'p-burst-err'].forEach(id => {
+                document.getElementById(id)?.classList.remove('visible');
+            });
+        }
+        ['p-id', 'p-arrival', 'p-burst', 'p-priority'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', clearProcErrors);
+        });
+
+        // Seed default process ID
+        document.getElementById('p-id').value = 'P1';
+
+        // Load Example Processes
+        document.getElementById('load-example-btn').addEventListener('click', () => {
+            if (processes.length > 0 && !confirm('Replace current processes with example data?')) return;
+            processes = [
+                { id: 'P1', arrival: 0, burst: 6, priority: 3 },
+                { id: 'P2', arrival: 1, burst: 4, priority: 1 },
+                { id: 'P3', arrival: 2, burst: 8, priority: 4 },
+                { id: 'P4', arrival: 3, burst: 2, priority: 2 },
+                { id: 'P5', arrival: 4, burst: 5, priority: 5 },
+            ].map((p, i) => ({ ...p, color: getProcessColor(i) }));
+            renderProcessTable();
+            document.getElementById('p-id').value = `P${processes.length + 1}`;
+        });
+
+        // ── Algorithm Tabs ──────────────────────────────────────────
+        const algoDescriptions = {
+            fcfs: '📋 <strong>First Come, First Served</strong> — Processes are executed in the exact order they arrive. Simple, fair, but may suffer from the convoy effect with long processes.',
+            sjf: '⏱️ <strong>Shortest Job First (Non-Preemptive)</strong> — Schedules the available process with the smallest burst time. Optimal for minimizing average waiting time.',
+            priority: '🎯 <strong>Priority Scheduling (Non-Preemptive)</strong> — Each process has a priority number; lower value = higher priority. The highest-priority available process runs first.',
+            rr: '🔄 <strong>Round Robin</strong> — Each process gets a time quantum. After using it, the process goes to the back of the ready queue. Fair and prevents starvation.',
+        };
+
+        document.querySelectorAll('.algo-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.algo-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                lastAlgo = tab.dataset.algo;
+                document.getElementById('algo-desc').innerHTML = algoDescriptions[lastAlgo];
+                const rrRow = document.getElementById('rr-quantum-row');
+                rrRow.classList.toggle('hidden', lastAlgo !== 'rr');
+            });
+        });
+
+        // Set default description
+        document.getElementById('algo-desc').innerHTML = algoDescriptions['fcfs'];
+
+        // ── Run Simulation ──────────────────────────────────────────
+        document.getElementById('run-sim-btn').addEventListener('click', runSimulation);
+
+        function runSimulation() {
+            if (processes.length === 0) {
+                alert('Please add at least one process before running the simulation.');
+                return;
+            }
+
+            const algo = lastAlgo;
+            const quantum = parseInt(document.getElementById('rr-quantum').value) || 2;
+            const result = runAlgorithm(algo, processes, quantum);
+            if (!result) return;
+
+            lastSimResult = { ...result, algo, quantum, processes: [...processes] };
+
+            const { avgWaiting, avgTurnaround } = computeAverages(result.results);
+
+            // Total CPU time
+            const totalTime = result.gantt.length ? result.gantt[result.gantt.length - 1].end : 0;
+            const busyTime = result.gantt.filter(b => b.pid !== 'Idle').reduce((s, b) => s + (b.end - b.start), 0);
+            const cpuUtil = totalTime ? ((busyTime / totalTime) * 100).toFixed(1) + '%' : '—';
+
+            // Update DOM
+            document.getElementById('res-avg-wt').textContent = avgWaiting;
+            document.getElementById('res-avg-tat').textContent = avgTurnaround;
+            document.getElementById('res-total-time').textContent = totalTime;
+            document.getElementById('res-cpu-util').textContent = cpuUtil;
+
+            document.getElementById('gantt-algo-badge').textContent = algoLabel(algo, quantum);
+            renderGanttChart(result.gantt, 'gantt-chart', 'gantt-timeline');
+            renderSimResultTable(result.results);
+            updateOverviewStats(avgWaiting, avgTurnaround, algo);
+            updateResultsPage(result, algo, quantum, avgWaiting, avgTurnaround, totalTime, cpuUtil);
+
+            document.getElementById('gantt-placeholder').classList.add('hidden');
+            document.getElementById('gantt-container').classList.remove('hidden');
+            document.getElementById('sim-results-section').classList.remove('hidden');
+        }
+
+        function algoLabel(algo, quantum) {
+            const map = { fcfs: 'FCFS', sjf: 'SJF', priority: 'Priority', rr: `RR (q=${quantum})` };
+            return map[algo] || algo.toUpperCase();
+        }
+
+        // ── Gantt Chart Renderer ────────────────────────────────────
+        function renderGanttChart(gantt, chartId, timelineId) {
+            const chartEl = document.getElementById(chartId);
+            const timelineEl = document.getElementById(timelineId);
+            if (!chartEl) return;
+            chartEl.innerHTML = '';
+            if (timelineEl) timelineEl.innerHTML = '';
+
+            if (!gantt || gantt.length === 0) return;
+
+            const totalTime = gantt[gantt.length - 1].end;
+            const PIXELS_PER = 52; // px per time unit (base)
+            const MIN_BLOCK = 44; // minimum block width
+
+            gantt.forEach(block => {
+                const duration = block.end - block.start;
+                const width = Math.max(duration * PIXELS_PER, MIN_BLOCK);
+                const div = document.createElement('div');
+                div.className = 'gantt-block' + (block.pid === 'Idle' ? ' gantt-idle' : '');
+
+                if (block.pid !== 'Idle') {
+                    div.style.background = block.color || '#4F46E5';
+                    div.style.boxShadow = `0 2px 8px ${block.color}55`;
+                }
+                div.style.width = width + 'px';
+                div.style.minWidth = MIN_BLOCK + 'px';
+                div.innerHTML = `<span class="pid">${block.pid}</span><span class="duration">${block.start}–${block.end}</span>`;
+                div.title = `${block.pid}: t=${block.start} to t=${block.end} (${duration} units)`;
+                chartEl.appendChild(div);
+            });
+
+            // Timeline ticks
+            if (timelineEl) {
+                // Determine step size
+                const step = totalTime <= 20 ? 1 : totalTime <= 50 ? 2 : 5;
+                let cumWidth = 0;
+                gantt.forEach((block, idx) => {
+                    const duration = block.end - block.start;
+                    const width = Math.max(duration * PIXELS_PER, MIN_BLOCK);
+                    if (idx === 0) {
+                        const tick = document.createElement('span');
+                        tick.className = 'gantt-time-mark';
+                        tick.textContent = block.start;
+                        tick.style.paddingLeft = cumWidth + 'px';
+                        timelineEl.appendChild(tick);
+                    }
+                    const tick = document.createElement('span');
+                    tick.className = 'gantt-time-mark';
+                    tick.textContent = block.end;
+                    tick.style.paddingLeft = (width - tick.textContent.toString().length * 5) + 'px';
+                    timelineEl.appendChild(tick);
+                    cumWidth += width;
+                });
+            }
+        }
+
+        // ── Per-Process Result Table (Simulator page) ───────────────
+        function renderSimResultTable(results) {
+            const tbody = document.getElementById('sim-result-tbody');
+            tbody.innerHTML = results.map(r => `
+    <tr>
+      <td><span class="proc-dot" style="background:${r.color};"></span>${r.id}</td>
+      <td>${r.arrival}</td>
+      <td>${r.burst}</td>
+      <td>${r.priority}</td>
+      <td><strong style="color:var(--clr-primary);">${r.waiting}</strong></td>
+      <td><strong style="color:var(--clr-secondary);">${r.turnaround}</strong></td>
+    </tr>
+  `).join('');
+        }
+
+        // ── Results Page ────────────────────────────────────────────
+        function updateResultsPage(result, algo, quantum, avgWt, avgTat, totalTime, cpuUtil) {
+            document.getElementById('results-empty').classList.add('hidden');
+            document.getElementById('results-content').classList.remove('hidden');
+
+            const label = algoLabel(algo, quantum);
+            document.getElementById('results-gantt-badge').textContent = label;
+            document.getElementById('results-algo-name').textContent = label;
+
+            // Summary cards
+            document.getElementById('results-summary-cards').innerHTML = `
+    <div class="result-card">
+      <div class="result-val">${avgWt}</div>
+      <div class="result-label">Avg Waiting Time</div>
+    </div>
+    <div class="result-card secondary">
+      <div class="result-val">${avgTat}</div>
+      <div class="result-label">Avg Turnaround</div>
+    </div>
+    <div class="result-card success">
+      <div class="result-val">${totalTime}</div>
+      <div class="result-label">Total CPU Time</div>
+    </div>
+    <div class="result-card warning">
+      <div class="result-val">${cpuUtil}</div>
+      <div class="result-label">CPU Utilization</div>
+    </div>
+  `;
+
+            renderGanttChart(result.gantt, 'results-gantt-chart', 'results-gantt-timeline');
+
+            // Full table
+            const tbody = document.getElementById('results-full-tbody');
+            tbody.innerHTML = result.results.map((r, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><span class="proc-dot" style="background:${r.color};"></span><strong>${r.id}</strong></td>
+      <td>${r.arrival}</td>
+      <td>${r.burst}</td>
+      <td>${r.priority}</td>
+      <td><strong style="color:var(--clr-primary);">${r.waiting}</strong></td>
+      <td><strong style="color:var(--clr-secondary);">${r.turnaround}</strong></td>
+      <td>${r.end}</td>
+    </tr>
+  `).join('');
+
+            // Footer totals/averages
+            document.getElementById('results-full-tfoot').innerHTML = `
+    <tr style="background:var(--clr-surface-2);font-weight:700;">
+      <td colspan="5" style="text-align:right;color:var(--clr-text-2);font-family:inherit;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;">Averages →</td>
+      <td style="color:var(--clr-primary);">${avgWt}</td>
+      <td style="color:var(--clr-secondary);">${avgTat}</td>
+      <td>—</td>
+    </tr>
+  `;
+        }
+
+        // ── Overview Stats Update ───────────────────────────────────
+        function updateOverviewStats(avgWt, avgTat, algo) {
+            document.getElementById('stat-processes').textContent = processes.length;
+            if (algo) {
+                document.getElementById('stat-algo').textContent = algoLabel(algo, parseInt(document.getElementById('rr-quantum').value));
+                document.getElementById('stat-avg-wt').textContent = avgWt !== undefined ? avgWt : '—';
+                document.getElementById('stat-avg-tat').textContent = avgTat !== undefined ? avgTat : '—';
+            }
+        }
+
+        // Initial render
+        renderProcessTable();
+        updateOverviewStats();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — CPU Scheduling Simulator</title>
+  <meta name="description" content="Create your account for the CPU Scheduling Simulator. Simulate FCFS, SJF, Priority, and Round Robin scheduling algorithms." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>" />
+  <style>
+    .password-strength { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="auth-root">
+    <!-- Hero Panel -->
+    <section class="auth-hero" aria-hidden="true">
+      <div class="auth-hero-content">
+        <div class="auth-hero-logo">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
+          </svg>
+        </div>
+        <h1>CPU Scheduling<br/>Simulator</h1>
+        <p>Visualize and analyze CPU scheduling algorithms with interactive Gantt charts and real-time metrics.</p>
+
+        <div class="auth-features">
+          <div class="auth-feature">
+            <div class="auth-feature-icon">📊</div>
+            <div class="auth-feature-text">
+              <strong>Gantt Charts</strong>
+              Visual timeline of process execution
+            </div>
+          </div>
+          <div class="auth-feature">
+            <div class="auth-feature-icon">⚡</div>
+            <div class="auth-feature-text">
+              <strong>4 Algorithms</strong>
+              FCFS, SJF, Priority & Round Robin
+            </div>
+          </div>
+          <div class="auth-feature">
+            <div class="auth-feature-icon">📈</div>
+            <div class="auth-feature-text">
+              <strong>Performance Metrics</strong>
+              Waiting time, turnaround & averages
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registration Panel -->
+    <main class="auth-panel">
+      <div class="auth-form-box">
+        <h2 class="auth-form-title">Create Account</h2>
+        <p class="auth-form-subtitle">Join the simulator and start experimenting with scheduling algorithms.</p>
+
+        <div id="signup-alert" class="alert alert-success hidden" role="alert">
+          <span>✅</span> <span id="signup-alert-msg">Account created!</span>
+        </div>
+        <div id="signup-error" class="alert alert-danger hidden" role="alert">
+          <span>⚠️</span> <span id="signup-error-msg">Error</span>
+        </div>
+
+        <form id="signup-form" class="auth-form" novalidate autocomplete="off">
+
+          <div class="form-group">
+            <label class="form-label" for="su-name">Full Name</label>
+            <input class="form-input" type="text" id="su-name" name="name"
+                   placeholder="e.g. Alex Johnson" autocomplete="name" required />
+            <span class="form-error" id="su-name-err">Please enter your full name.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="su-email">Email Address</label>
+            <input class="form-input" type="email" id="su-email" name="email"
+                   placeholder="you@example.com" autocomplete="email" required />
+            <span class="form-error" id="su-email-err">Enter a valid email address.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="su-pass">Password</label>
+            <div class="password-group">
+              <input class="form-input" type="password" id="su-pass" name="password"
+                     placeholder="Minimum 6 characters" autocomplete="new-password" required />
+              <button type="button" class="password-toggle" id="su-pass-toggle" title="Toggle visibility">👁</button>
+            </div>
+            <div class="password-strength">
+              <div class="strength-bar" id="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+              <div class="strength-label" id="strength-label"></div>
+            </div>
+            <span class="form-error" id="su-pass-err">Password must be at least 6 characters.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="su-confirm">Confirm Password</label>
+            <div class="password-group">
+              <input class="form-input" type="password" id="su-confirm" name="confirm"
+                     placeholder="Re-enter your password" autocomplete="new-password" required />
+              <button type="button" class="password-toggle" id="su-confirm-toggle" title="Toggle visibility">👁</button>
+            </div>
+            <span class="form-error" id="su-confirm-err">Passwords do not match.</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" id="su-btn">
+            <span id="su-btn-text">Create Account</span>
+            <span id="su-spinner" class="spinner hidden"></span>
+          </button>
+        </form>
+
+        <div class="auth-divider mt-md">
+          Already have an account? <a href="signin.html">Sign In</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    // ---- Password Strength Meter ----
+    const passInput   = document.getElementById('su-pass');
+    const strengthBar = document.getElementById('strength-bar');
+    const strengthFill = document.getElementById('strength-fill');
+    const strengthLabel = document.getElementById('strength-label');
+
+    passInput.addEventListener('input', () => {
+      const v = passInput.value;
+      let score = 0;
+      if (v.length >= 6) score++;
+      if (v.length >= 10) score++;
+      if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+      if (/\d/.test(v)) score++;
+      if (/[^A-Za-z0-9]/.test(v)) score++;
+
+      strengthBar.className = 'strength-bar';
+      if (v.length === 0) { strengthLabel.textContent = ''; return; }
+      if (score <= 2) {
+        strengthBar.classList.add('strength-weak');
+        strengthLabel.textContent = '⚠️ Weak password';
+        strengthLabel.style.color = 'var(--clr-danger)';
+      } else if (score <= 3) {
+        strengthBar.classList.add('strength-medium');
+        strengthLabel.textContent = '⚠️ Medium strength';
+        strengthLabel.style.color = 'var(--clr-warning)';
+      } else {
+        strengthBar.classList.add('strength-strong');
+        strengthLabel.textContent = '✅ Strong password';
+        strengthLabel.style.color = 'var(--clr-success)';
+      }
+    });
+
+    // ---- Password Toggles ----
+    setupPasswordToggle('su-pass', 'su-pass-toggle');
+    setupPasswordToggle('su-confirm', 'su-confirm-toggle');
+
+    function setupPasswordToggle(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn   = document.getElementById(btnId);
+      btn.addEventListener('click', () => {
+        input.type = input.type === 'password' ? 'text' : 'password';
+        btn.textContent = input.type === 'password' ? '👁' : '🙈';
+      });
+    }
+
+    // ---- Form Submission ----
+    document.getElementById('signup-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name    = document.getElementById('su-name').value.trim();
+      const email   = document.getElementById('su-email').value.trim();
+      const pass    = document.getElementById('su-pass').value;
+      const confirm = document.getElementById('su-confirm').value;
+
+      let valid = true;
+
+      // Name
+      clearErr('su-name'); clearErr('su-email'); clearErr('su-pass'); clearErr('su-confirm');
+      hideAlerts();
+
+      if (!name) { showErr('su-name', 'su-name-err'); valid = false; }
+      if (!isValidEmail(email)) { showErr('su-email', 'su-email-err'); valid = false; }
+      if (pass.length < 6)  { showErr('su-pass', 'su-pass-err'); valid = false; }
+      if (pass !== confirm) { showErr('su-confirm', 'su-confirm-err'); valid = false; }
+
+      if (!valid) return;
+
+      // Check if email already exists
+      const users = JSON.parse(localStorage.getItem('cpu_sim_users') || '[]');
+      if (users.some(u => u.email === email)) {
+        document.getElementById('signup-error-msg').textContent = 'An account with this email already exists.';
+        document.getElementById('signup-error').classList.remove('hidden');
+        return;
+      }
+
+      // Save user
+      const btn = document.getElementById('su-btn');
+      const spinner = document.getElementById('su-spinner');
+      const btnText = document.getElementById('su-btn-text');
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      btnText.textContent = 'Creating account…';
+
+      setTimeout(() => {
+        users.push({ name, email, password: pass, createdAt: new Date().toISOString() });
+        localStorage.setItem('cpu_sim_users', JSON.stringify(users));
+
+        document.getElementById('signup-alert').classList.remove('hidden');
+        document.getElementById('signup-form').reset();
+        document.getElementById('strength-label').textContent = '';
+        document.getElementById('strength-bar').className = 'strength-bar';
+
+        btn.disabled = false;
+        spinner.classList.add('hidden');
+        btnText.textContent = 'Create Account';
+
+        setTimeout(() => { window.location.href = 'signin.html'; }, 1400);
+      }, 900);
+    });
+
+    function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+    function showErr(inputId, errId) {
+      document.getElementById(inputId).classList.add('error');
+      document.getElementById(errId).classList.add('visible');
+    }
+    function clearErr(inputId) {
+      const inp = document.getElementById(inputId);
+      if (inp) { inp.classList.remove('error'); }
+      const err = document.getElementById(inputId + '-err');
+      if (err) err.classList.remove('visible');
+    }
+    function hideAlerts() {
+      document.getElementById('signup-alert').classList.add('hidden');
+      document.getElementById('signup-error').classList.add('hidden');
+    }
+
+    // Live clear errors on input
+    ['su-name','su-email','su-pass','su-confirm'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', () => clearErr(id));
+    });
+  </script>
+</body>
+</html>
